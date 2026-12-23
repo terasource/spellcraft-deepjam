@@ -16,6 +16,7 @@
 Godot ile projeyi açarken **`game/project.godot`** dosyasını seçin.
 
 ## Başlıca Belgeler
+- [İlerleme ve Plan Farkı](docs/progress.md)
 - [Geliştirme Planı (v0.5)](docs/SpellCraft-v0.5.md)
 - [Ortak Teknik Sözleşme](docs/contracts.md)
 - [Oyun Tasarımı ve Yol Haritası](docs/Deepjam'26%20%E2%80%94%20Oyun%20Tasar%C4%B1m%C4%B1%20ve%20Yol%20Haritas%C4%B1%20.md)
