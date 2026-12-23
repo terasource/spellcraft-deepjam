@@ -1,0 +1,26 @@
+# Godot 4+ caches and local import artifacts
+.godot/
+game/.godot/
+**/.godot/
+/android/
+*.translation
+
+# Exports and builds
+builds/
+export/
+export_presets.cfg
+*.exe
+*.pck
+*.zip
+*.x86_64
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+*.tmp
+*.log

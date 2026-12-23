@@ -1,0 +1,282 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://lab/arena_lab.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://actors/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://lab/dummy.tscn" id="3_dummy"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.32, 0.45, 0.65, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.86, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(16, 0.5, 12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.38, 0.41, 0.44, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(16, 0.5, 12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.56, 0.53, 0.48, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_ns"]
+size = Vector3(17, 2, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_north"]
+material = SubResource("Mat_wall")
+size = Vector3(17, 1.8, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_south"]
+material = SubResource("Mat_wall")
+size = Vector3(17, 0.45, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_ew"]
+size = Vector3(0.5, 2, 12.5)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ew"]
+material = SubResource("Mat_wall")
+size = Vector3(0.5, 1.6, 12.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_spawn"]
+albedo_color = Color(0.28, 0.72, 0.56, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_spawn"]
+material = SubResource("Mat_spawn")
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.04
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="Mat_scale"]
+albedo_color = Color(0.92, 0.55, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_scale_1m"]
+material = SubResource("Mat_scale")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ref_body"]
+albedo_color = Color(0.65, 0.36, 0.62, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_ref_body"]
+material = SubResource("Mat_ref_body")
+radius = 0.35
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_target_ring"]
+albedo_color = Color(0.2, 0.68, 0.95, 1)
+emission_enabled = true
+emission = Color(0.15, 0.6, 0.95, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="TorusMesh" id="Mesh_target_ring"]
+material = SubResource("Mat_target_ring")
+inner_radius = 0.7
+outer_radius = 0.85
+rings = 24
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_falling_cube"]
+albedo_color = Color(0.95, 0.35, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_falling_cube"]
+material = SubResource("Mat_falling_cube")
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="ArenaLab" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("Shape_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="NorthWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -6.25)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/NorthWall"]
+shape = SubResource("Shape_wall_ns")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Walls/NorthWall"]
+mesh = SubResource("Mesh_wall_north")
+
+[node name="SouthWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.25)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/SouthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Shape_wall_ns")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Walls/SouthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("Mesh_wall_south")
+
+[node name="WestWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0.8, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/WestWall"]
+shape = SubResource("Shape_wall_ew")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Walls/WestWall"]
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="EastWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 0.8, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/EastWall"]
+shape = SubResource("Shape_wall_ew")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Walls/EastWall"]
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 2.5)
+
+[node name="Disc" type="MeshInstance3D" parent="SpawnPoints/Spawn1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_spawn")
+
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.5)
+
+[node name="Disc" type="MeshInstance3D" parent="SpawnPoints/Spawn2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_spawn")
+
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 2.5)
+
+[node name="Disc" type="MeshInstance3D" parent="SpawnPoints/Spawn3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_spawn")
+
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.5)
+
+[node name="Disc" type="MeshInstance3D" parent="SpawnPoints/Spawn4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_spawn")
+
+[node name="ScaleRef1m" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.5, -4.5)
+mesh = SubResource("Mesh_scale_1m")
+
+[node name="Label3D" type="Label3D" parent="ScaleRef1m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+billboard = 1
+text = "1m"
+font_size = 42
+outline_size = 8
+
+[node name="ReferenceBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.7, -3.5)
+mesh = SubResource("Mesh_ref_body")
+
+[node name="FallingCubeTest" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="TargetRing" type="MeshInstance3D" parent="FallingCubeTest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("Mesh_target_ring")
+
+[node name="FallingCube" type="MeshInstance3D" parent="FallingCubeTest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("Mesh_falling_cube")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 2.5)
+
+[node name="Dummy" parent="." instance=ExtResource("3_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.5)
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.743145, 0.669131, 0, -0.669131, 0.743145, 0, 14.05, 15.61)
+current = true
+fov = 30.0
+size = 11.5
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 220.0
+grow_horizontal = 0
+
+[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Arena Deneme (WASD + Fare)"
+
+[node name="CameraToggleButton" type="Button" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Kamera: Perspektif → Ortografiğe Geç"
+
+[node name="CameraInfoLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Eğim: 42° · Perspektif FOV: 30°"
+
+[node name="DropCubeButton" type="Button" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Düşen Küpü Bırak (T04)"
+
+[node name="DamageRow" type="HBoxContainer" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DamageDummyButton" type="Button" parent="HUD/Panel/Margin/VBox/DamageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Kuklaya 25 Hasar"
+
+[node name="ResetDummyButton" type="Button" parent="HUD/Panel/Margin/VBox/DamageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sıfırla"
+
+[node name="DummyStatusLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Kukla: 100/100 (CANLI) · Ölüm olayı: 0"

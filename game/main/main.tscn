@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://net/match_sync.gd" id="2_sync"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="MatchSync" type="Node" parent="."]
+script = ExtResource("2_sync")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TitlePanel" type="CenterContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="PanelContainer" parent="UI/TitlePanel"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/TitlePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="UI/TitlePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "SpellCraft"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="UI/TitlePanel/Margin/VBox"]
+layout_mode = 2
+text = "v0.5 Temel Kurulum — Team Aşure"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/TitlePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="ArenaButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Arena Deneme Alanı (T04 / T07 / T08)"
+
+[node name="NetButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Ağ Deneme Alanı (T05)"
+
+[node name="QuitButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Çıkış"
+
+[node name="StatusLabel" type="Label" parent="UI/TitlePanel/Margin/VBox"]
+layout_mode = 2
+text = "Hazır"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="UI"]
+visible = false
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 190.0
+offset_bottom = 52.0
+text = "Ana Menü (Esc)"

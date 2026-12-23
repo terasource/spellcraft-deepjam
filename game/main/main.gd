@@ -1,0 +1,82 @@
+extends Node
+
+const ARENA_LAB_SCENE: String = "res://lab/arena_lab.tscn"
+const NET_LAB_SCENE: String = "res://lab/net_lab.tscn"
+
+@onready var world: Node3D = $World
+@onready var match_sync: Node = $MatchSync
+@onready var title_panel: Control = $UI/TitlePanel
+@onready var back_button: Button = $UI/BackButton
+@onready var arena_button: Button = $UI/TitlePanel/Margin/VBox/ArenaButton
+@onready var net_button: Button = $UI/TitlePanel/Margin/VBox/NetButton
+@onready var quit_button: Button = $UI/TitlePanel/Margin/VBox/QuitButton
+@onready var status_label: Label = $UI/TitlePanel/Margin/VBox/StatusLabel
+
+var _active_world_scene: Node = null
+var _active_ui_scene: Node = null
+
+
+func _ready() -> void:
+	arena_button.pressed.connect(_open_arena_lab)
+	net_button.pressed.connect(_open_net_lab)
+	quit_button.pressed.connect(_on_quit_pressed)
+	back_button.pressed.connect(show_main_menu)
+	show_main_menu()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and (_active_world_scene != null or _active_ui_scene != null):
+		show_main_menu()
+		get_viewport().set_input_as_handled()
+
+
+func show_main_menu() -> void:
+	_clear_loaded_scenes()
+	if NetSession.mode != NetSession.Mode.NONE:
+		NetSession.leave()
+	match_sync.reset_sync_state()
+	title_panel.visible = true
+	back_button.visible = false
+	status_label.text = "Godot %s · Hazır" % Engine.get_version_info().get("string", "4")
+
+
+func _open_arena_lab() -> void:
+	_clear_loaded_scenes()
+	var packed: PackedScene = load(ARENA_LAB_SCENE)
+	if packed == null:
+		status_label.text = "Arena sahnesi yüklenemedi."
+		return
+	var instance: Node = packed.instantiate()
+	world.add_child(instance)
+	_active_world_scene = instance
+	title_panel.visible = false
+	back_button.visible = true
+
+
+func _open_net_lab() -> void:
+	_clear_loaded_scenes()
+	var packed: PackedScene = load(NET_LAB_SCENE)
+	if packed == null:
+		status_label.text = "Ağ deneme sahnesi yüklenemedi."
+		return
+	var instance: Node = packed.instantiate()
+	$UI.add_child(instance)
+	$UI.move_child(back_button, $UI.get_child_count() - 1)
+	_active_ui_scene = instance
+	title_panel.visible = false
+	back_button.visible = true
+
+
+func _clear_loaded_scenes() -> void:
+	if _active_world_scene != null:
+		_active_world_scene.queue_free()
+		_active_world_scene = null
+	for child in world.get_children():
+		child.queue_free()
+	if _active_ui_scene != null:
+		_active_ui_scene.queue_free()
+		_active_ui_scene = null
+
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()

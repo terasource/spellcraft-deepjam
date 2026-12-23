@@ -1,0 +1,146 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://lab/net_lab.gd" id="1_net_lab"]
+
+[node name="NetLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_net_lab")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.13, 0.16, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(640, 480)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ağ Deneme Alanı (T05 · NetSession)"
+horizontal_alignment = 1
+
+[node name="InfoGrid" type="GridContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="ModeKey" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "Mod:"
+
+[node name="ModeValue" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "none"
+
+[node name="PeerIdKey" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "Yerel Kimlik (Peer ID):"
+
+[node name="PeerIdValue" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "0"
+
+[node name="StatusKey" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "Durum:"
+
+[node name="StatusValue" type="Label" parent="Center/Panel/Margin/VBox/InfoGrid"]
+layout_mode = 2
+text = "Bağlı değil"
+
+[node name="AddressRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpLabel" type="Label" parent="Center/Panel/Margin/VBox/AddressRow"]
+layout_mode = 2
+text = "IP:"
+
+[node name="IpInput" type="LineEdit" parent="Center/Panel/Margin/VBox/AddressRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1"
+
+[node name="PortLabel" type="Label" parent="Center/Panel/Margin/VBox/AddressRow"]
+layout_mode = 2
+text = "Port:"
+
+[node name="PortInput" type="SpinBox" parent="Center/Panel/Margin/VBox/AddressRow"]
+layout_mode = 2
+min_value = 1024.0
+max_value = 65535.0
+value = 7777.0
+
+[node name="ButtonsRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OfflineButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Çevrimdışı"
+
+[node name="HostButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Oda Kur (Host)"
+
+[node name="JoinButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "IP ile Katıl"
+
+[node name="LeaveButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ayrıl"
+
+[node name="PeersTitle" type="Label" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Bağlı Oyuncu Kimlikleri"
+
+[node name="PeersList" type="ItemList" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+
+[node name="LogTitle" type="Label" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Olay Günlüğü"
+
+[node name="LogOutput" type="RichTextLabel" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
