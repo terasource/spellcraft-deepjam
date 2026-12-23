@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RuneData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://runes/rune_data.gd" id="1_rune"]
+
+[resource]
+script = ExtResource("1_rune")
+id = "sword"
+display_name = "Kılıç"
+slot_type = 1
+element_type = 0
+weapon_type = 1
+short_description = "Asan kılıç şeklini alır."
+sword_description = "Yakın dövüş kombosu."
+mage_description = ""

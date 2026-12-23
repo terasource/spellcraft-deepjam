@@ -26,7 +26,16 @@
 
 ---
 
-## 2. Teknik Sözleşme (`docs/contracts.md`) Uyum Durumu
+## 2. Aşama 2 & 3 (`T12`, `T21`) — Tamamlanan Çekirdekler
+
+| Görev | Durum | Yapılanlar / Dosyalar | Doğrulama |
+|---|---|---|---|
+| **T12** · İlk gerçek vuruş | ✅ Tamamlandı | `game/combat/attack_runner.gd` (`AttackRunner`: ön yay geometrisi, `IDLE → WINDUP → ACTIVE → RECOVERY`, benzersiz `attack_id` + `attack_id:entity_id:hit_step` tekrar koruması, `10` hasar). `player.tscn`/`player.gd` içine sol tık (`_unhandled_input`) + geçici `SwingArcMesh` ve `arena_lab.tscn`/`arena_lab.gd` içine ön/arka kukla (`Dummy` `#1001`, `BackDummy` `#1002`) bağlandı. | `game/tests/attack_test.gd` — **geçti** (ön kukla tek savuruşta `10` hasar, arka kukla `0` hasar, meşgulken tekrar saldırı reddi, ikinci saldırıda yeni benzersiz kimlik). |
+| **T21** · Rün verisini kur | ✅ Tamamlandı | `game/runes/rune_data.gd` (`RuneData`: 5 yuva, 4 element, 2 silah tipi, genel + sınıfa özel açıklama), `game/runes/staff.gd` (`Staff`: iki bağımsız 5 yuvalı asa, kademe reddi, kilitli 5. yuva, zorunlu yuva eksikse temel sopaya dönüş), `game/runes/rune_catalog.gd`, `game/runes/data/{fire,water,earth,air,sword,mage,circle}.tres`. `Player` üzerinde `1`–`2` ile asa geçişi bağlandı. | `game/tests/rune_test.gd` — **geçti** (7 başlangıç rünü, `Çember` Kılıç/Büyü açıklamaları, yanlış kademe reddi, kilitli/açık 5. yuva, zorunlu yuva eksikliği, bağımsız 2 asa). |
+
+---
+
+## 3. Teknik Sözleşme (`docs/contracts.md`) Uyum Durumu
 
 ### Eklenenler
 - **Sahne / Autoload yolları:**
@@ -52,27 +61,30 @@
 
 ---
 
-## 3. Doğrulanan Kontroller (`godot --headless`, 4.7.2)
+## 4. Doğrulanan Kontroller (`godot --headless`, 4.7.2)
 
 - `--import`: hatasız tamamlandı, tüm `.uid` dosyaları üretildi.
 - `game/tests/move_test.gd`: **4/4 geçti** (boş `0`, sağ `5`, çapraz toplam `5`, yarım sağ `2.5`, `y = 0`).
 - `game/tests/health_test.gd`: **geçti** (4×25 tek ölüm, fazla hasar negatife inmiyor, sıfırlama sonrası 100 ve yeni ölüm döngüsü).
-- `game/tests/foundation_test.gd`: **geçti** (`main_scene`, `NetSession` Autoload, 13 giriş eylemi, 5 sahne yükleme/script/düğüm kontrolü).
+- `game/tests/attack_test.gd`: **geçti** (ön yay geometrisi, `WINDUP → ACTIVE → RECOVERY → IDLE`, ön kukla `10` hasar, arka kukla `0` hasar, tekrar koruması ve benzersiz `attack_id`).
+- `game/tests/rune_test.gd`: **geçti** (7 `.tres` rün, iki katmanlı açıklama, kademe reddi, kilitli 5. yuva, iki bağımsız asa).
+- `game/tests/foundation_test.gd`: **geçti** (`main_scene`, `NetSession` Autoload, 13 giriş eylemi, 5 sahne yükleme/script/düğüm kontrolü — `AttackRunner`, `SwingArcMesh` ve `BackDummy` dahil).
 - `--quit-after 3`: `main.tscn` sıfır hatayla açılıp kapandı.
 
 > Not: `arena_lab` ve `net_lab` sahnelerinin görsel/etkileşimli ve iki pencereli elle doğrulamaları henüz yapılmadı (`T04`, `T05`, `T07`).
 
 ---
 
-## 4. Şimdi Alınabilecek Sonraki İşler
+## 5. Şimdi Alınabilecek Sonraki İşler
 
 ### Blender beklemeden alınabilecek kod işleri
-1. **T12 · İlk gerçek vuruş** (`game/combat/attack_runner.gd`) — Sopa ön yay saldırısı, hazırlık/isabet/toparlanma, benzersiz saldırı kimliği, kuklada tek savuruşta `10` hasar. (Açtığı işler: `T15`, `T21`, `T24`.)
-2. **T11 · Ağda hareketi göster** (`game/net/match_sync.gd` + çok oyunculu doğuş) — Oyuncuları `/root/Main/World/Players/<peer_id>` altında doğurma, istemci girdisi → host hareket → konum yayını, yalnızca yerel kamerayı açma. (Açtığı işler: `T14`, `T18`.)
-3. **T14 · Atılma ve hareket sınırları** (`T11` sonrası) — Host üzerinde `0,18 sn` atılma, ilk `0,12 sn` korunma, `0,8 sn` bekleme.
-4. **T15 · İlk düşman: Piyade** (`T12` sonrası, `game/enemies/infantry.tscn`) — Geçici gövdeyle en yakın hedefi seçme, yaklaşma, hazırlık, vurma, ayrılma.
-5. **T21 · Rün verisini kur** (`T12` sonrası, `game/runes/rune_data.gd`, `game/runes/staff.gd`) — 5 yuva, kademe kontrolü, iki asa, ilk rün kayıtları (4 element, Kılıç/Büyü asası, Çember).
-6. **T19 · İlk Windows paketi** (`T01` tamamlandı) — Export şablonu ve proje dışı paketleme kontrolü.
+1. **T11 · Ağda hareketi göster** (`game/net/match_sync.gd` + çok oyunculu doğuş) — Oyuncuları `/root/Main/World/Players/<peer_id>` altında doğurma, istemci girdisi → host hareket → konum yayını, yalnızca yerel kamerayı açma. (Açtığı işler: `T14`, `T18`.)
+2. **T15 · İlk düşman: Piyade** (`game/enemies/infantry.tscn`) — Geçici gövdeyle en yakın canlıyı seçme, yaklaşma, hazırlık göstergesi, vuruş ve komşu düşmanlardan ayrılma (`T12` tamamlandı).
+3. **T24 · Kılıç ve büyü saldırıları** (`T12` + `T21` tamamlandı) — 3 vuruşluk yakın kombo, menzilli tek mermi, mana harcama/yenilenme ve `Çember` için kılıçta 360° kesik / büyüde delici top.
+4. **T17 · Vuruş hissi** (`game/fx/hit_view.tscn`, `T12` tamamlandı) — Kısa parlama, kıymık, temas sesi, yerel kamera tepkisi ve hazırlık uyarısı.
+5. **T26 · İlk kurulum ekranı** (`game/ui/craft.tscn`, `T21` tamamlandı) — Etkin asa, 5 dallı yuva, diğer asa, kişisel çanta ve sınıfa özel açıklama düğmesi.
+6. **T14 · Atılma ve hareket sınırları** (`T11` sonrası) — Host üzerinde `0,18 sn` atılma, ilk `0,12 sn` korunma, `0,8 sn` bekleme.
+7. **T19 · İlk Windows paketi** (`T01` tamamlandı) — Export şablonu ve proje dışı paketleme kontrolü.
 
 ### Paralel Sanat / Blender Hattı
 - **T03 → T06 → T09:** Çırak blockout (`hero_blockout.blend`) → ahşap sopa (`staff_base.blend`) → `game/art/hero/hero_view.tscn`.

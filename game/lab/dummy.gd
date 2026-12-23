@@ -1,5 +1,8 @@
 extends StaticBody3D
 
+@export var entity_id: int = 1001
+@export var hit_radius: float = 0.36
+
 @onready var health: Health = $Health
 @onready var health_label: Label3D = $HealthLabel
 @onready var body_mesh: MeshInstance3D = $Visual/Body
@@ -11,6 +14,9 @@ var _mat: StandardMaterial3D = null
 
 
 func _ready() -> void:
+	add_to_group("damageable")
+	health.entity_id = entity_id
+
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = _base_color
 	body_mesh.material_override = _mat

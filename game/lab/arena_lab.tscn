@@ -214,7 +214,12 @@ mesh = SubResource("Mesh_falling_cube")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 2.5)
 
 [node name="Dummy" parent="." instance=ExtResource("3_dummy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 2.5)
+entity_id = 1001
+
+[node name="BackDummy" parent="." instance=ExtResource("3_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 2.5)
+entity_id = 1002
 
 [node name="CameraRig" type="Node3D" parent="."]
 
@@ -230,10 +235,10 @@ size = 11.5
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -336.0
+offset_left = -360.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 220.0
+offset_bottom = 264.0
 grow_horizontal = 0
 
 [node name="Margin" type="MarginContainer" parent="HUD/Panel"]
@@ -279,4 +284,8 @@ text = "Sıfırla"
 
 [node name="DummyStatusLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
 layout_mode = 2
-text = "Kukla: 100/100 (CANLI) · Ölüm olayı: 0"
+text = "Ön: 100/100 (CANLI, Ölüm: 0) · Arka: 100/100"
+
+[node name="AttackStatusLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Sol Tık: Vuruş · 1-2: Asa\nAsa 1: Temel Sopa · Saldırı #0 · İsabet: 0"

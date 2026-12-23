@@ -10,6 +10,7 @@ const CUBE_GRAVITY: float = 16.0
 
 @onready var player: CharacterBody3D = $Player
 @onready var dummy: StaticBody3D = $Dummy
+@onready var back_dummy: StaticBody3D = $BackDummy
 @onready var camera_rig: Node3D = $CameraRig
 @onready var camera: Camera3D = $CameraRig/Camera3D
 @onready var falling_cube: MeshInstance3D = $FallingCubeTest/FallingCube
@@ -19,10 +20,14 @@ const CUBE_GRAVITY: float = 16.0
 @onready var damage_dummy_button: Button = $HUD/Panel/Margin/VBox/DamageRow/DamageDummyButton
 @onready var reset_dummy_button: Button = $HUD/Panel/Margin/VBox/DamageRow/ResetDummyButton
 @onready var dummy_status_label: Label = $HUD/Panel/Margin/VBox/DummyStatusLabel
+@onready var attack_status_label: Label = $HUD/Panel/Margin/VBox/AttackStatusLabel
 
 var _is_ortho: bool = false
 var _cube_falling: bool = false
 var _cube_vel_y: float = 0.0
+var _last_attack_id: int = 0
+var _last_attack_hits: int = 0
+var _active_staff_desc: String = "Asa 1: Temel Sopa"
 
 
 func _ready() -> void:
@@ -38,7 +43,20 @@ func _ready() -> void:
 		var hp: Health = dummy.get_node("Health")
 		hp.health_changed.connect(_on_dummy_health_changed)
 		hp.died.connect(_on_dummy_died)
+	if back_dummy != null and back_dummy.has_node("Health"):
+		var back_hp: Health = back_dummy.get_node("Health")
+		back_hp.health_changed.connect(_on_dummy_health_changed)
+		back_hp.died.connect(_on_dummy_died)
+	if player != null and player.has_node("AttackRunner"):
+		var runner: AttackRunner = player.get_node("AttackRunner")
+		runner.attack_started.connect(_on_attack_started)
+		runner.hit_confirmed.connect(_on_attack_hit_confirmed)
+	if player != null and player.has_signal("active_staff_changed"):
+		player.active_staff_changed.connect(_on_active_staff_changed)
+		if player.get("staff") != null:
+			_active_staff_desc = player.staff.describe_staff()
 	_update_dummy_status()
+	_update_attack_status()
 
 
 func _process(delta: float) -> void:
@@ -92,7 +110,25 @@ func _on_damage_dummy() -> void:
 func _on_reset_dummy() -> void:
 	if dummy != null and dummy.has_method("reset_dummy"):
 		dummy.reset_dummy()
-		_update_dummy_status()
+	if back_dummy != null and back_dummy.has_method("reset_dummy"):
+		back_dummy.reset_dummy()
+	_update_dummy_status()
+
+
+func _on_attack_started(attack_id: int, _kind: String, _origin: Vector3, _forward: Vector3) -> void:
+	_last_attack_id = attack_id
+	_last_attack_hits = 0
+	_update_attack_status()
+
+
+func _on_attack_hit_confirmed(_attack_id: int, _target: Node, _target_entity_id: int, _hit_step: int, _damage: int) -> void:
+	_last_attack_hits += 1
+	_update_attack_status()
+
+
+func _on_active_staff_changed(_slot: int, description: String) -> void:
+	_active_staff_desc = description
+	_update_attack_status()
 
 
 func _on_dummy_health_changed(_current: int, _maximum: int) -> void:
@@ -109,4 +145,14 @@ func _update_dummy_status() -> void:
 	var hp: Health = dummy.get_node("Health")
 	var deaths: int = dummy.get("death_count")
 	var state_text: String = "ÖLDÜ" if hp.is_dead() else "CANLI"
-	dummy_status_label.text = "Kukla: %d/%d (%s) · Ölüm olayı: %d" % [hp.current_health, hp.max_health, state_text, deaths]
+	var back_text: String = ""
+	if back_dummy != null and back_dummy.has_node("Health"):
+		var back_hp: Health = back_dummy.get_node("Health")
+		back_text = " · Arka: %d/%d" % [back_hp.current_health, back_hp.max_health]
+	dummy_status_label.text = "Ön: %d/%d (%s, Ölüm: %d)%s" % [hp.current_health, hp.max_health, state_text, deaths, back_text]
+
+
+func _update_attack_status() -> void:
+	if attack_status_label == null:
+		return
+	attack_status_label.text = "Sol Tık: Vuruş · 1-2: Asa\n%s · Saldırı #%d · İsabet: %d" % [_active_staff_desc, _last_attack_id, _last_attack_hits]

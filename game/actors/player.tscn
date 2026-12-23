@@ -1,6 +1,7 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://combat/attack_runner.gd" id="2_attack_runner"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -70,6 +71,19 @@ albedo_color = Color(0.28, 0.2, 0.14, 1)
 material = SubResource("Mat_boots")
 size = Vector3(0.18, 0.18, 0.28)
 
+[sub_resource type="StandardMaterial3D" id="Mat_swing_arc"]
+transparency = 1
+albedo_color = Color(1, 0.92, 0.55, 0.45)
+emission_enabled = true
+emission = Color(1, 0.85, 0.35, 1)
+emission_energy_multiplier = 0.6
+cull_mode = 2
+
+[sub_resource type="PrismMesh" id="Mesh_swing_arc"]
+material = SubResource("Mat_swing_arc")
+left_to_right = 0.5
+size = Vector3(2.8, 1.9, 0.05)
+
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
 
@@ -113,5 +127,13 @@ mesh = SubResource("Mesh_hand")
 transform = Transform3D(1, 0, 0, 0, 0.866025, -0.5, 0, 0.5, 0.866025, 0, 0.25, -0.15)
 mesh = SubResource("Mesh_staff")
 
+[node name="SwingArcMesh" type="MeshInstance3D" parent="Visual"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.55, -0.95)
+mesh = SubResource("Mesh_swing_arc")
+
 [node name="AimReticle" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_reticle")
+
+[node name="AttackRunner" type="Node" parent="."]
+script = ExtResource("2_attack_runner")
