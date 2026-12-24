@@ -5,6 +5,11 @@ game/.godot/
 /android/
 *.translation
 
+# C# / .NET artifacts (project is pure GDScript)
+.mono/
+*.csproj
+*.sln
+
 # Exports and builds
 builds/
 export/

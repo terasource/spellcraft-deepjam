@@ -199,6 +199,10 @@ outline_size = 8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.7, -3.5)
 mesh = SubResource("Mesh_ref_body")
 
+[node name="ReferenceBodyFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.7, -1.2)
+mesh = SubResource("Mesh_ref_body")
+
 [node name="FallingCubeTest" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 
@@ -258,6 +262,7 @@ text = "Arena Deneme (WASD + Fare)"
 
 [node name="CameraToggleButton" type="Button" parent="HUD/Panel/Margin/VBox"]
 layout_mode = 2
+focus_mode = 0
 text = "Kamera: Perspektif → Ortografiğe Geç"
 
 [node name="CameraInfoLabel" type="Label" parent="HUD/Panel/Margin/VBox"]
@@ -266,6 +271,7 @@ text = "Eğim: 42° · Perspektif FOV: 30°"
 
 [node name="DropCubeButton" type="Button" parent="HUD/Panel/Margin/VBox"]
 layout_mode = 2
+focus_mode = 0
 text = "Düşen Küpü Bırak (T04)"
 
 [node name="DamageRow" type="HBoxContainer" parent="HUD/Panel/Margin/VBox"]
@@ -275,11 +281,13 @@ theme_override_constants/separation = 8
 [node name="DamageDummyButton" type="Button" parent="HUD/Panel/Margin/VBox/DamageRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
 text = "Kuklaya 25 Hasar"
 
 [node name="ResetDummyButton" type="Button" parent="HUD/Panel/Margin/VBox/DamageRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
 text = "Sıfırla"
 
 [node name="DummyStatusLabel" type="Label" parent="HUD/Panel/Margin/VBox"]

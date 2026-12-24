@@ -1,55 +1,12 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://actors/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://combat/attack_runner.gd" id="2_attack_runner"]
+[ext_resource type="PackedScene" path="res://art/hero/hero_view.tscn" id="3_hero_view"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
 height = 1.4
-
-[sub_resource type="StandardMaterial3D" id="Mat_cloak"]
-albedo_color = Color(0.24, 0.48, 0.78, 1)
-
-[sub_resource type="CylinderMesh" id="Mesh_torso"]
-material = SubResource("Mat_cloak")
-top_radius = 0.24
-bottom_radius = 0.34
-height = 0.62
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="Mat_skin"]
-albedo_color = Color(0.95, 0.8, 0.66, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_head"]
-material = SubResource("Mat_skin")
-radius = 0.3
-height = 0.56
-radial_segments = 10
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="Mat_eyes"]
-albedo_color = Color(0.12, 0.14, 0.18, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_visor"]
-material = SubResource("Mat_eyes")
-size = Vector3(0.26, 0.08, 0.06)
-
-[sub_resource type="SphereMesh" id="Mesh_hand"]
-material = SubResource("Mat_skin")
-radius = 0.09
-height = 0.18
-radial_segments = 8
-rings = 4
-
-[sub_resource type="StandardMaterial3D" id="Mat_staff"]
-albedo_color = Color(0.45, 0.29, 0.16, 1)
-
-[sub_resource type="CylinderMesh" id="Mesh_staff"]
-material = SubResource("Mat_staff")
-top_radius = 0.035
-bottom_radius = 0.04
-height = 1.15
-radial_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="Mat_reticle"]
 albedo_color = Color(0.98, 0.84, 0.22, 1)
@@ -63,13 +20,6 @@ inner_radius = 0.24
 outer_radius = 0.31
 rings = 16
 ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="Mat_boots"]
-albedo_color = Color(0.28, 0.2, 0.14, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_boot"]
-material = SubResource("Mat_boots")
-size = Vector3(0.18, 0.18, 0.28)
 
 [sub_resource type="StandardMaterial3D" id="Mat_swing_arc"]
 transparency = 1
@@ -93,39 +43,7 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Torso" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
-mesh = SubResource("Mesh_torso")
-
-[node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("Mesh_head")
-
-[node name="Eyes" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, -0.27)
-mesh = SubResource("Mesh_visor")
-
-[node name="LeftBoot" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.09, -0.02)
-mesh = SubResource("Mesh_boot")
-
-[node name="RightBoot" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.09, -0.02)
-mesh = SubResource("Mesh_boot")
-
-[node name="LeftHand" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.62, -0.08)
-mesh = SubResource("Mesh_hand")
-
-[node name="RightHand" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.62, -0.14)
-mesh = SubResource("Mesh_hand")
-
-[node name="Grip" type="Marker3D" parent="Visual/RightHand"]
-
-[node name="TempStaff" type="MeshInstance3D" parent="Visual/RightHand/Grip"]
-transform = Transform3D(1, 0, 0, 0, 0.866025, -0.5, 0, 0.5, 0.866025, 0, 0.25, -0.15)
-mesh = SubResource("Mesh_staff")
+[node name="HeroView" parent="Visual" instance=ExtResource("3_hero_view")]
 
 [node name="SwingArcMesh" type="MeshInstance3D" parent="Visual"]
 visible = false

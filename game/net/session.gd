@@ -14,11 +14,14 @@ signal connection_failed(reason: String)
 const DEFAULT_PORT: int = 7777
 const MAX_CLIENTS: int = 3 # 1 host + 3 clients = 4 players
 
+@export var connect_timeout_sec: float = 5.0
+
 enum Mode { NONE, OFFLINE, HOST, CLIENT }
 
 var mode: Mode = Mode.NONE
 var _peer_ids: PackedInt32Array = PackedInt32Array()
 var _status_text: String = "Bağlı değil"
+var _connect_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -27,6 +30,16 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+
+func _process(delta: float) -> void:
+	if mode != Mode.CLIENT:
+		return
+	var peer: MultiplayerPeer = multiplayer.multiplayer_peer
+	if peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING:
+		_connect_elapsed += delta
+		if connect_timeout_sec > 0.0 and _connect_elapsed >= connect_timeout_sec:
+			_on_connection_failed()
 
 
 func start_offline() -> void:
@@ -73,6 +86,7 @@ func join(address: String, port: int = DEFAULT_PORT) -> Error:
 		return err
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.CLIENT
+	_connect_elapsed = 0.0
 	_set_status("Bağlanılıyor: %s:%d..." % [clean_address, port])
 	return OK
 
@@ -83,6 +97,7 @@ func leave() -> void:
 	_close_peer()
 	_peer_ids.clear()
 	mode = Mode.NONE
+	_connect_elapsed = 0.0
 	for pid in previous_peers:
 		peer_left.emit(pid)
 	if had_session:
@@ -95,7 +110,8 @@ func get_peer_ids() -> PackedInt32Array:
 
 
 func get_local_peer_id() -> int:
-	if multiplayer.multiplayer_peer == null:
+	var peer: MultiplayerPeer = multiplayer.multiplayer_peer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return 0
 	return multiplayer.get_unique_id()
 
@@ -149,6 +165,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 
 func _on_connected_to_server() -> void:
+	_connect_elapsed = 0.0
 	var local_id: int = multiplayer.get_unique_id()
 	if not _peer_ids.has(local_id):
 		_peer_ids.append(local_id)
@@ -162,6 +179,7 @@ func _on_connection_failed() -> void:
 	_close_peer()
 	_peer_ids.clear()
 	mode = Mode.NONE
+	_connect_elapsed = 0.0
 	_set_status("Bağlantı başarısız. Tekrar deneyebilirsiniz.")
 	connection_failed.emit("Sunucuya bağlanılamadı")
 
@@ -171,6 +189,7 @@ func _on_server_disconnected() -> void:
 	_close_peer()
 	_peer_ids.clear()
 	mode = Mode.NONE
+	_connect_elapsed = 0.0
 	for pid in previous_peers:
 		peer_left.emit(pid)
 	_set_status("Sunucu bağlantısı koptu")

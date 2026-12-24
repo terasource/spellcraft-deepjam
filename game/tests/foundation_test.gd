@@ -80,7 +80,8 @@ func _check_session_contract() -> void:
 func _check_scenes() -> void:
 	var checks: Array[Dictionary] = [
 		{"path": "res://main/main.tscn", "nodes": ["World", "MatchSync"]},
-		{"path": "res://actors/player.tscn", "nodes": ["CollisionShape3D", "Visual", "Visual/RightHand/Grip", "Visual/SwingArcMesh", "AimReticle", "AttackRunner"]},
+		{"path": "res://art/hero/hero_view.tscn", "nodes": ["ChibiBase", "hand_r", "hand_r/Grip", "hand_r/Grip/DraftStaff/Tip"]},
+		{"path": "res://actors/player.tscn", "nodes": ["CollisionShape3D", "Visual", "Visual/HeroView", "Visual/SwingArcMesh", "AimReticle", "AttackRunner"]},
 		{"path": "res://lab/dummy.tscn", "nodes": ["Health", "HealthLabel"]},
 		{"path": "res://lab/arena_lab.tscn", "nodes": ["SpawnPoints/Spawn1", "SpawnPoints/Spawn2", "SpawnPoints/Spawn3", "SpawnPoints/Spawn4", "ScaleRef1m", "FallingCubeTest/FallingCube", "Player", "Dummy", "BackDummy", "CameraRig/Camera3D"]},
 		{"path": "res://lab/net_lab.tscn", "nodes": ["Center/Panel/Margin/VBox/PeersList", "Center/Panel/Margin/VBox/LogOutput"]},

@@ -7,7 +7,7 @@ signal active_staff_changed(slot: int, description: String)
 @export var local_control_enabled: bool = true
 
 @onready var visual: Node3D = $Visual
-@onready var right_hand: Node3D = $Visual/RightHand
+@onready var hero_view: HeroView = $Visual/HeroView
 @onready var swing_arc_mesh: MeshInstance3D = $Visual/SwingArcMesh
 @onready var aim_reticle: MeshInstance3D = $AimReticle
 @onready var attack_runner: AttackRunner = $AttackRunner
@@ -15,14 +15,12 @@ signal active_staff_changed(slot: int, description: String)
 var staff: Staff = Staff.new()
 var aim_world_point: Vector3 = Vector3.ZERO
 var _has_aim: bool = false
-var _base_hand_rot: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	aim_reticle.top_level = true
 	aim_reticle.visible = local_control_enabled
 	swing_arc_mesh.visible = false
-	_base_hand_rot = right_hand.rotation
 	attack_runner.owner_body = self
 	attack_runner.phase_changed.connect(_on_attack_phase_changed)
 	active_staff_changed.emit(staff.get_active_staff_slot(), staff.describe_staff())
@@ -90,43 +88,38 @@ func _camera_relative_velocity(input_vec: Vector2) -> Vector3:
 
 
 func _update_aim() -> void:
+	update_aim_from_screen_pos(get_viewport().get_mouse_position())
+
+
+func update_aim_from_screen_pos(screen_pos: Vector2) -> bool:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		aim_reticle.visible = false
-		return
+		_has_aim = false
+		return false
 
-	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
-	var ray_origin: Vector3 = cam.project_ray_origin(mouse_pos)
-	var ray_dir: Vector3 = cam.project_ray_normal(mouse_pos)
+	var ray_origin: Vector3 = cam.project_ray_origin(screen_pos)
+	var ray_dir: Vector3 = cam.project_ray_normal(screen_pos)
 	var ground_plane := Plane(Vector3.UP, global_position.y)
 	var hit: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
 	if hit == null:
 		aim_reticle.visible = false
 		_has_aim = false
-		return
+		return false
 
 	aim_world_point = hit
 	_has_aim = true
-	aim_reticle.visible = true
+	aim_reticle.visible = local_control_enabled
 	aim_reticle.global_position = Vector3(aim_world_point.x, global_position.y + 0.04, aim_world_point.z)
 
 	var look_dir: Vector3 = aim_world_point - global_position
 	look_dir.y = 0.0
 	if look_dir.length_squared() > 0.001:
 		visual.look_at(global_position + look_dir, Vector3.UP)
+	return true
 
 
 func _on_attack_phase_changed(_attack_id: int, new_phase: int) -> void:
-	match new_phase:
-		AttackRunner.Phase.WINDUP:
-			right_hand.rotation = _base_hand_rot + Vector3(0.45, -0.55, 0.0)
-			swing_arc_mesh.visible = false
-		AttackRunner.Phase.ACTIVE:
-			right_hand.rotation = _base_hand_rot + Vector3(-0.35, 0.9, 0.0)
-			swing_arc_mesh.visible = true
-		AttackRunner.Phase.RECOVERY:
-			right_hand.rotation = _base_hand_rot + Vector3(0.0, 0.45, 0.0)
-			swing_arc_mesh.visible = false
-		_:
-			right_hand.rotation = _base_hand_rot
-			swing_arc_mesh.visible = false
+	if hero_view != null:
+		hero_view.set_attack_phase(new_phase)
+	swing_arc_mesh.visible = (new_phase == AttackRunner.Phase.ACTIVE)

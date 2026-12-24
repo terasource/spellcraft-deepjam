@@ -29,6 +29,10 @@ godot --headless --path game --import
 godot --headless --path game --script res://tests/move_test.gd
 godot --headless --path game --script res://tests/health_test.gd
 godot --headless --path game --script res://tests/foundation_test.gd
+godot --headless --path game --script res://tests/arena_player_test.gd
+godot --headless --path game --script res://tests/net_test.gd
+godot --headless --path game --script res://tests/attack_test.gd
+godot --headless --path game --script res://tests/rune_test.gd
 ```
 
 ## Mevcut Temel (v0.5)

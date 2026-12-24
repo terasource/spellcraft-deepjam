@@ -69,4 +69,5 @@ offset_left = 16.0
 offset_top = 16.0
 offset_right = 190.0
 offset_bottom = 52.0
+focus_mode = 0
 text = "Ana Menü (Esc)"
