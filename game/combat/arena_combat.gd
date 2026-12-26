@@ -12,6 +12,7 @@ var _resolved := false
 
 func start(roster: Node3D, arena: Node3D) -> void:
 	players = roster
+	add_child(preload("res://combat/arena_light.gd").new())
 	_local_id = NetSession.get_local_peer_id()
 	for prop in ["ScaleRef1m", "ReferenceBody", "ReferenceBodyFront", "FallingCubeTest", "SpawnPoints"]:
 		arena.get_node(prop).hide()
@@ -30,7 +31,12 @@ func start(roster: Node3D, arena: Node3D) -> void:
 	fx = preload("res://fx/hit_view.tscn").instantiate()
 	add_child(fx)
 	status = Label.new()
-	status.position = Vector2(212, 21)
+	status.position = Vector2(198, 16)
+	var strip := StyleBoxFlat.new()
+	strip.bg_color = Color(0.035, 0.05, 0.09, 0.84)
+	strip.set_corner_radius_all(5)
+	strip.set_content_margin_all(6)
+	status.add_theme_stylebox_override("normal", strip)
 	status.add_theme_font_size_override("font_size", 20)
 	status.add_theme_color_override("font_outline_color", Color("171b24"))
 	status.add_theme_constant_override("outline_size", 6)

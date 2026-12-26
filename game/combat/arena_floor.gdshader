@@ -20,6 +20,8 @@ void fragment() {
 	float seal = line(radius - 2.8, 0.018) + line(radius - 2.68, 0.006);
 	float diamond = line(p.x + p.y - 1.2, 0.016) + line(p.x + p.y - 0.52, 0.012);
 	vec3 stone = mix(vec3(0.036, 0.062, 0.10), vec3(0.095, 0.156, 0.18), smoothstep(0.0, 4.5, border));
+	float wear = sin(point.x * 1.8 + sin(point.y * 3.2)) * cos(point.y * 2.3 + sin(point.x * 1.6));
+	stone *= 0.82 + 0.045 * wear + 0.02 * sin(dot(floor(point / 2.0), vec2(23.2, 8.6)));
 	ALBEDO = mix(stone * (1.0 - 0.26 * joint), vec3(0.43, 0.33, 0.16), clamp(rim + seal + diamond, 0.0, 1.0));
 	ROUGHNESS = 0.93;
 }

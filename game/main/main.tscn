@@ -53,6 +53,11 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Piyade Dövüşü · Tek / Çok Oyunculu"
 
+[node name="BounceLight" type="CheckButton" parent="UI/TitlePanel/Margin/VBox"]
+layout_mode = 2
+text = "Dolaylı aydınlatma (SDFGI)"
+tooltip_text = "Yüksek GPU kullanımı. Düşük kare hızında kapalı tutun."
+
 [node name="QuitButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2

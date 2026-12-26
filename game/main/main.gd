@@ -70,6 +70,9 @@ func _open_arena_lab() -> void:
 		status_label.text = "Arena sahnesi yüklenemedi."
 		return
 	var instance: Node = packed.instantiate()
+	var sky: WorldEnvironment = instance.get_node("WorldEnvironment")
+	sky.environment = sky.environment.duplicate()
+	sky.environment.sdfgi_enabled = $UI/TitlePanel/Margin/VBox/BounceLight.button_pressed
 	world.add_child(instance)
 	_active_world_scene = instance
 	title_panel.visible = false

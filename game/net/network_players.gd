@@ -52,7 +52,9 @@ func _configure(body: CharacterBody3D, id: int) -> void:
 	label.text = "Sen" if body == _local else ("Host" if id == 1 else "Oyuncu %d" % id)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 1.8
-	label.font_size = 40
+	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	label.font_size = 48
+	label.outline_size = 16
 	label.modulate = Color.AQUAMARINE if body == _local else Color.WHITE
 	body.add_child(label)
 

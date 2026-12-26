@@ -65,3 +65,9 @@ Aynı makinede otomatik kontrol için iki ayrı terminalde sırasıyla `.\SpellC
 - **T05:** `game/net/session.gd` (`NetSession` Autoload), `game/lab/net_lab.tscn` ve `game/net/match_sync.gd` RPC sözleşmesi
 - **T07:** `game/actors/player.tscn` (kamera düzlemine göre hareket, fare nişan halkası)
 - **T08:** `game/combat/health.gd`, `game/lab/dummy.tscn` ve `game/tests/health_test.gd`
+
+## Görüntü ayarları
+
+[Coding Quests videosu](https://www.youtube.com/watch?v=0792U-wuwjA) ve [teknik rehberindeki](https://codingquests.io/blog/how-to-make-godot-3d-look-better) ışık düzeni arenaya uyarlandı. Güneş 30° yükseklikte, enerji 2,6. Gökyüzü ortam ışığı 0,6. AgX pozlaması 1,12 ve kontrastı 1,32. Temas gölgeleri, SSIL, hafif sis, 2× MSAA, TAA ve renk bantlarını azaltma açık. Kamera ve nişan açısı korunur.
+
+Ana menüdeki **Dolaylı aydınlatma (SDFGI)** seçeneği sonraki arena açılışında uygulanır. Varsayılan kapalıdır. Fenerler ve toz yalnız dövüş alanında görünür.

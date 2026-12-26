@@ -13,6 +13,8 @@ var _attacking := false
 
 
 func _ready() -> void:
+	for mesh in find_children("*", "MeshInstance3D"):
+		mesh.set_layer_mask_value(2, true)
 	_bone = skeleton.find_bone("hand_r")
 	_rest_inverse = skeleton.get_bone_global_rest(_bone).basis.inverse()
 	skeleton.skeleton_updated.connect(_attach_staff)
