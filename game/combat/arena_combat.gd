@@ -11,6 +11,12 @@ var _resolved := false
 
 
 func start(roster: Node3D, arena: Node3D) -> void:
+	_setup(roster, arena)
+	if NetSession.is_host():
+		_spawn(Vector3.ZERO)
+
+
+func _setup(roster: Node3D, arena: Node3D) -> void:
 	players = roster
 	add_child(preload("res://combat/arena_light.gd").new())
 	_local_id = NetSession.get_local_peer_id()
@@ -43,8 +49,7 @@ func start(roster: Node3D, arena: Node3D) -> void:
 	arena.get_node("HUD/Panel").hide()
 	arena.get_node("HUD").add_child(status)
 	arena.get_node("HUD").show()
-	if NetSession.is_host():
-		_spawn(Vector3(0, 0, 0))
+
 
 
 func _spawn(at: Vector3) -> void:

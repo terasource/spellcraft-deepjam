@@ -158,7 +158,8 @@ func update_aim_from_screen_pos(screen_pos: Vector2) -> bool:
 	aim_reticle.visible = local_control_enabled
 	aim_reticle.global_position = Vector3(aim_world_point.x, global_position.y + 0.04, aim_world_point.z)
 
-	face_target(aim_world_point)
+	if not attack_runner.is_busy():
+		face_target(aim_world_point)
 	return true
 
 
@@ -172,4 +173,4 @@ func face_target(target: Vector3) -> void:
 func _on_attack_phase_changed(_attack_id: int, new_phase: int) -> void:
 	if hero_view != null:
 		hero_view.set_attack_phase(new_phase)
-	swing_arc_mesh.visible = (new_phase == AttackRunner.Phase.ACTIVE)
+	swing_arc_mesh.visible = new_phase == AttackRunner.Phase.ACTIVE and hero_view.attack_clip != "cast"

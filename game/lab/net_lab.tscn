@@ -46,7 +46,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Piyade Dövüşü · Tek oyna veya oda kur"
+text = "Rün Arenası · Tek oyna veya oda kur"
 horizontal_alignment = 1
 
 [node name="InfoGrid" type="GridContainer" parent="Center/Panel/Margin/VBox"]

@@ -3,38 +3,11 @@
 [ext_resource type="Script" path="res://enemies/infantry.gd" id="1"]
 [ext_resource type="Script" path="res://combat/health.gd" id="2"]
 
+[ext_resource type="PackedScene" path="res://art/enemies/infantry.glb" id="3"]
+
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.36
 height = 1.4
-
-[sub_resource type="StandardMaterial3D" id="coat"]
-albedo_color = Color(0.69, 0.105, 0.07, 1)
-
-[sub_resource type="CylinderMesh" id="body"]
-material = SubResource("coat")
-height = 0.95
-top_radius = 0.25
-bottom_radius = 0.41
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="iron"]
-albedo_color = Color(0.15, 0.165, 0.23, 1)
-metallic = 0.4
-
-[sub_resource type="SphereMesh" id="helm"]
-material = SubResource("iron")
-radius = 0.35
-height = 0.68
-radial_segments = 10
-rings = 5
-
-[sub_resource type="StandardMaterial3D" id="gold"]
-shading_mode = 0
-albedo_color = Color(1, 0.74, 0.17, 1)
-
-[sub_resource type="BoxMesh" id="visor"]
-size = Vector3(0.38, 0.068, 0.12)
-material = SubResource("gold")
 
 [sub_resource type="StandardMaterial3D" id="danger"]
 shading_mode = 0
@@ -60,17 +33,7 @@ entity_id = 2001
 shape = SubResource("shape")
 position = Vector3(0, 0.7, 0)
 
-[node name="Body" type="MeshInstance3D" parent="."]
-mesh = SubResource("body")
-position = Vector3(0, 0.52, 0)
-
-[node name="Helm" type="MeshInstance3D" parent="Body"]
-mesh = SubResource("helm")
-position = Vector3(0, 0.61, 0)
-
-[node name="Visor" type="MeshInstance3D" parent="Body"]
-mesh = SubResource("visor")
-position = Vector3(0, 0.65, -0.29)
+[node name="Model" parent="." instance=ExtResource("3")]
 
 [node name="Warning" type="MeshInstance3D" parent="."]
 visible = false
@@ -78,7 +41,7 @@ mesh = SubResource("zone")
 position = Vector3(0, 0.035, 0)
 
 [node name="Caption" type="Label3D" parent="."]
-position = Vector3(0, 1.85, 0)
+position = Vector3(0, 2.05, 0)
 billboard = 1
 alpha_cut = 1
 font_size = 52

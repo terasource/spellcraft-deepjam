@@ -31,6 +31,8 @@ var _current_origin: Vector3 = Vector3.ZERO
 var _current_forward: Vector3 = Vector3.FORWARD
 var _current_hit_step: int = 0
 var _current_damage: int = 10
+var _arc: float
+var _ranged := false
 var _current_kind: String = "staff_basic"
 var _hit_keys: Dictionary = {}
 
@@ -73,7 +75,7 @@ func is_busy() -> bool:
 	return phase != Phase.IDLE
 
 
-func try_start_staff_attack(origin: Vector3, forward: Vector3, attacker: Node3D = null) -> int:
+func try_start_staff_attack(origin: Vector3, forward: Vector3, attacker: Node3D = null, profile: Dictionary = {}) -> int:
 	if is_busy():
 		return 0
 
@@ -88,7 +90,9 @@ func try_start_staff_attack(origin: Vector3, forward: Vector3, attacker: Node3D 
 	_current_origin = origin
 	_current_forward = flat_fwd
 	_current_hit_step = 0
-	_current_damage = staff_damage
+	_current_damage = profile.get("damage", staff_damage)
+	_arc = 360.0 if profile.get("circle", false) else staff_arc_degrees
+	_ranged = profile.get("weapon", 0) == 2
 	_current_kind = "staff_basic"
 	owner_body = attacker
 	_hit_keys.clear()
@@ -140,6 +144,8 @@ func _advance_phase(candidates: Array) -> void:
 
 
 func _resolve_hits(candidates: Array) -> void:
+	if _ranged:
+		return
 	for raw_target in candidates:
 		if raw_target == null or not is_instance_valid(raw_target):
 			continue
@@ -163,7 +169,7 @@ func _resolve_hits(candidates: Array) -> void:
 			_current_forward,
 			target.global_position,
 			staff_range,
-			staff_arc_degrees,
+			_arc,
 			radius
 		):
 			continue

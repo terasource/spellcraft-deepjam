@@ -11,10 +11,13 @@ signal struck(target: CharacterBody3D, amount: int)
 @onready var health: Health = $Health
 var phase := Phase.CHASE
 var remaining := 0.0
+@onready var clips: AnimationPlayer = $Model/AnimationPlayer
+var anim_phase := -1
 var target: CharacterBody3D
 
 
 func _ready() -> void:
+	clips.get_animation("walk").loop_mode = Animation.LOOP_LINEAR
 	health.health_changed.connect(_display_health)
 	health.died.connect(_die)
 
@@ -24,7 +27,10 @@ func _display_health(hp: int, maximum: int) -> void:
 
 
 func _die(_id: int) -> void:
-	hide()
+	$Caption.hide()
+	$Warning.hide()
+	clips.play("fall")
+	create_tween().tween_callback(hide).set_delay(0.55)
 	$CollisionShape3D.set_deferred("disabled", true)
 
 
@@ -83,8 +89,8 @@ func step(delta: float, players: Array, neighbors: Array) -> void:
 
 func show_phase(value: int, time_left: float) -> void:
 	$Warning.visible = value == Phase.WINDUP
-	$Body.rotation.x = 0
+	if value != anim_phase:
+		anim_phase = value
+		clips.play(["walk", "prepare", "hit"][value], 0.04)
 	if value == Phase.WINDUP:
-		$Body.rotation.x = 0.24 * (1.0 - clampf(time_left / WINDUP, 0, 1))
-	elif value == Phase.RECOVER:
-		$Body.rotation.x = -0.38 * clampf((time_left - 0.70) / 0.25, 0, 1)
+		clips.seek(clampf(WINDUP - time_left, 0.0, WINDUP), true)

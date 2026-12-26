@@ -4,6 +4,7 @@ extends Node3D
 const PLAYER := preload("res://actors/player.tscn")
 const INPUT_TIMEOUT := 0.25
 
+var waves := false
 var combat: Node3D
 var _sync: Node
 var _arena: Node3D
@@ -17,10 +18,14 @@ var _action_seq := 0
 var _last_action := {}
 
 
-func start(arena: Node3D, sync: Node) -> void:
+func start(arena: Node3D, sync: Node, with_waves := false) -> void:
+	waves = with_waves
 	_sync = sync
 	_arena = arena
-	combat = preload("res://combat/arena_combat.gd").new()
+	if waves:
+		combat = preload("res://world/encounter.gd").new()
+	else:
+		combat = preload("res://combat/arena_combat.gd").new()
 	combat.name = "Combat"
 	arena.add_child(combat)
 	combat.start(self, arena)
@@ -72,6 +77,8 @@ func _spawn(id: int, slot: int) -> void:
 
 
 func _remove(id: int) -> void:
+	if waves:
+		combat.unregister(id)
 	_inputs.erase(id)
 	_last_action.erase(id)
 	_slots.erase(id)
@@ -85,6 +92,8 @@ func _join(id: int) -> void:
 		if not _slots.values().has(slot):
 			_spawn(id, slot)
 			_publish_roster()
+			if waves:
+				combat.send_bag(id)
 			return
 
 
@@ -125,21 +134,39 @@ func _on_event(_id: int, kind: String, roster: Dictionary) -> void:
 	_arena.camera_rig.position = _local.position
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	var kind := "attack" if event.is_action_pressed("attack") else "dash"
-	if _slots.is_empty() or not event.is_action_pressed(kind):
-		return
+func request(kind: String, data: Dictionary) -> void:
 	_action_seq += 1
-	_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
-	var data := {"move": _local.read_move(), "aim": _local.aim_world_point}
 	if NetSession.is_host():
-		_sync.request_action(_action_seq, kind, data)
+		# A local menu can close inside a remote ready RPC. Its sender is still the host.
+		_on_action(NetSession.get_local_peer_id(), _action_seq, kind, data)
 	else:
 		_sync.request_action.rpc_id(1, _action_seq, kind, data)
 
 
+func _input(event: InputEvent) -> void:
+	if waves and not _slots.is_empty() and combat.handle_key(event):
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if waves and combat.craft.visible:
+		return
+	var kind := "attack" if event.is_action_pressed("attack") else "dash"
+	if _slots.is_empty() or not event.is_action_pressed(kind):
+		return
+	_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
+	request(kind, {"move": _local.read_move(), "aim": _local.aim_world_point})
+
+
 func _on_action(id: int, seq: int, kind: String, data: Dictionary) -> void:
-	if kind not in ["dash", "attack"] or not _slots.has(id) or seq <= _last_action.get(id, 0):
+	if not _slots.has(id) or seq <= _last_action.get(id, 0):
+		return
+	if kind not in ["dash", "attack"]:
+		if waves:
+			_last_action[id] = seq
+			combat.action(id, kind, data)
+		return
+	if waves and combat.blocked(id):
 		return
 	if not (data.get("move") is Vector2 and data.get("aim") is Vector3):
 		return
@@ -173,17 +200,19 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick += 1
 	combat.step(delta)
-	_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
+	var control: Vector2 = Vector2.ZERO if waves and combat.craft.visible else _local.read_move()
+	if not waves or not combat.craft.visible:
+		_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
 	if not NetSession.is_host():
-		_sync.submit_input.rpc_id(1, _tick, _local.read_move(), _local.aim_world_point)
+		_sync.submit_input.rpc_id(1, _tick, control, _local.aim_world_point)
 		return
 
-	_sync.submit_input(_tick, _local.read_move(), _local.aim_world_point)
+	_sync.submit_input(_tick, control, _local.aim_world_point)
 	var state := {}
 	for id in _slots:
 		var body: CharacterBody3D = get_node(str(id))
 		var move := Vector2.ZERO
-		if _inputs.has(id) and not body.health.is_dead():
+		if _inputs.has(id) and not body.health.is_dead() and (not waves or not combat.blocked(id)):
 			var sample: Dictionary = _inputs[id]
 			sample.age += delta
 			if sample.age <= INPUT_TIMEOUT:

@@ -6,6 +6,11 @@ extends Node3D
 @onready var hand_r: Node3D = $hand_r
 @onready var grip: Marker3D = $hand_r/Grip
 @onready var tip: Marker3D = $hand_r/Grip/DraftStaff/Tip
+const COLORS := [Color.WHITE, Color("ff643d"), Color("43c9ff"), Color("ffbe52"), Color("6bf7ab")]
+const HEADS := [null, preload("res://art/weapons/sword_head.glb"), preload("res://art/weapons/mage_head.glb")]
+var attack_clip := "staff_hit"
+var weapon := 0
+var element := 0
 var _bone: int
 var _rest_inverse: Basis
 var _moving := false
@@ -31,6 +36,27 @@ func _attach_staff() -> void:
 	hand_r.global_transform = skeleton.global_transform * Transform3D(pose.basis * _rest_inverse, pose.origin)
 
 
+func equip(kind: int, color: int) -> void:
+	if kind == weapon and element == color:
+		return
+	weapon = kind
+	element = color
+	for old in tip.get_children():
+		old.free()
+	if kind == 0:
+		return
+	var head: Node3D = HEADS[kind].instantiate()
+	tip.add_child(head)
+	var tint := StandardMaterial3D.new()
+	tint.albedo_color = COLORS[color]
+	tint.emission_enabled = true
+	tint.emission = COLORS[color]
+	tint.emission_energy_multiplier = 0.45
+	for part in head.find_children("*", "MeshInstance3D"):
+		if part.name in ["Crystal", "Blade", "Point"]:
+			part.material_override = tint
+
+
 func get_grip() -> Marker3D:
 	return grip
 
@@ -51,8 +77,10 @@ func set_attack_phase(phase: int) -> void:
 	_attacking = phase != AttackRunner.Phase.IDLE
 	match phase:
 		AttackRunner.Phase.WINDUP:
-			clips.play("staff_hit")
+			tip.visible = attack_clip != "staff_hit" or weapon == 0
+			clips.play(attack_clip)
 		AttackRunner.Phase.ACTIVE:
 			clips.seek(0.10, true)
 		AttackRunner.Phase.IDLE:
+			tip.show()
 			clips.play("run" if _moving else "idle", 0.05)
