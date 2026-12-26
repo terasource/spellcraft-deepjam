@@ -1,8 +1,8 @@
 # SpellCraft — İlerleme ve Plan Farkı (`docs/progress.md`)
 
 **Referans plan:** [SpellCraft-v0.5.md](SpellCraft-v0.5.md) · **Teknik sözleşme:** [contracts.md](contracts.md)  
-**Motor:** Godot `4.7.2` (Forward Plus, Jolt Physics) · **Depo:** `https://github.com/terasource/spellcraft-deepjam` · **Temel commit:** `4787dc3` (`main`)  
-**Güncelleme:** 2026-12-24
+**Motor:** Godot `4.7.2` (Forward Plus, Jolt Physics) · **Depo:** `https://github.com/terasource/spellcraft-deepjam` · **Temel commit:** `49bc173` (`main`)<br>
+**Güncelleme:** 2026-12-26
 
 > Plan kuralı gereği `SpellCraft-v0.5.md` içindeki onay kutuları aşama kapanışında topluca işaretlenir. Bu dosya, mevcut kod tabanı ile plan arasındaki güncel farkı (ne yapıldı, ne doğrulandı, ne açık kaldı) göstermek için tutulur.
 
@@ -26,10 +26,12 @@
 
 ---
 
-## 2. Aşama 2 & 3 (`T12`, `T21`) — Tamamlanan Çekirdekler
+## 2. Aşama 2 & 3 (`T11`, `T12`, `T14`, `T21`) — Tamamlanan Çekirdekler
 
 | Görev | Durum | Yapılanlar / Dosyalar | Doğrulama |
 |---|---|---|---|
+| **T11** · Ağda hareket | Dalda doğrulandı | `network_players.gd` ile kimliğe göre doğuş, yalnız yerel kamera ve nişan, host fizik hesabı, sıra ve girdi kontrolü, bağlantı kapanınca temizlik. | `network_movement_test.gd` iki ENet sürecinde ve iki pencerede geçti. Dört cihaz ve WAN denenmedi. |
+| **T14** · Atılma | Dalda doğrulandı | Boşluk ile hareket yönüne, dururken bakış yönüne 0,18 sn atılma. İlk 0,12 sn `take_damage` koruması, başlangıçtan itibaren 0,8 sn bekleme. Deneme hızı 15 m/sn. | `dash_test.gd` ve ağda çift istek kontrolü geçti. T15 düşman hasarını `player.take_damage` üzerinden vermeli. |
 | **T12** · İlk gerçek vuruş | ✅ Tamamlandı | `game/combat/attack_runner.gd` (`AttackRunner`: ön yay geometrisi, `IDLE → WINDUP → ACTIVE → RECOVERY`, benzersiz `attack_id` + `attack_id:entity_id:hit_step` tekrar koruması, `10` hasar). `player.tscn`/`player.gd` içine sol tık (`_unhandled_input`) + geçici `SwingArcMesh` ve `arena_lab.tscn`/`arena_lab.gd` içine ön/arka kukla (`Dummy` `#1001`, `BackDummy` `#1002`) bağlandı. | `game/tests/attack_test.gd` — **geçti** (ön kukla tek savuruşta `10` hasar, arka kukla `0` hasar, meşgulken tekrar saldırı reddi, ikinci saldırıda yeni benzersiz kimlik). |
 | **T21** · Rün verisini kur | ✅ Tamamlandı | `game/runes/rune_data.gd` (`RuneData`: 5 yuva, 4 element, 2 silah tipi, genel + sınıfa özel açıklama), `game/runes/staff.gd` (`Staff`: iki bağımsız 5 yuvalı asa, kademe reddi, kilitli 5. yuva, zorunlu yuva eksikse temel sopaya dönüş), `game/runes/rune_catalog.gd`, `game/runes/data/{fire,water,earth,air,sword,mage,circle}.tres`. `Player` üzerinde `1`–`2` ile asa geçişi bağlandı. | `game/tests/rune_test.gd` — **geçti** (7 başlangıç rünü, `Çember` Kılıç/Büyü açıklamaları, yanlış kademe reddi, kilitli/açık 5. yuva, zorunlu yuva eksikliği, bağımsız 2 asa). |
 
@@ -53,8 +55,9 @@
   - `apply_event(event_id: int, kind: String, data: Dictionary)` (`authority`, `reliable`, `event_id` tekrar korumalı)
   - `sync_inventory(revision: int, data: Dictionary)` (`authority`, `reliable`)
 
+- `/root/Main/World/Players/<peer_id>` doğuş ve ağ kontrolü (`T11`), güvenilir `roster` olayı ve `dash` isteği (`T14`).
+
 ### Henüz Eklenmeyenler
-- `/root/Main/World/Players/<peer_id>` doğuş ve ağ kontrolü (`T11`)
 - Ortak `Skeleton3D` (`hand_r` kemiği) ve klipler `idle`, `run`, `staff_hit` (`T13`, `T16` — `HeroView` üzerinde düğüm adları `hand_r`, `Grip`, `Tip` olarak hazır)
 - `Encounter` sinyalleri: `enemy_died(enemy_id: int)`, `wave_cleared(wave_id: int)` (`T22`)
 - `Inventory` sinyali: `staff_changed(peer_id: int, slot: int)` (`T25`)
@@ -78,13 +81,12 @@
 ## 5. Şimdi Alınabilecek Sonraki İşler
 
 ### Blender beklemeden alınabilecek kod işleri
-1. **T11 · Ağda hareketi göster** (`game/net/match_sync.gd` + çok oyunculu doğuş) — Oyuncuları `/root/Main/World/Players/<peer_id>` altında doğurma, istemci girdisi → host hareket → konum yayını, yalnızca yerel kamerayı açma. (Açtığı işler: `T14`, `T18`.)
-2. **T15 · İlk düşman: Piyade** (`game/enemies/infantry.tscn`) — Geçici gövdeyle en yakın canlıyı seçme, yaklaşma, hazırlık göstergesi, vuruş ve komşu düşmanlardan ayrılma (`T12` tamamlandı).
+1. **T15 · İlk düşman: Piyade** (`game/enemies/infantry.tscn`) — Geçici gövdeyle en yakın canlıyı seçme, yaklaşma, hazırlık göstergesi, vuruş ve komşu düşmanlardan ayrılma (`T12` tamamlandı).
+2. **T18 · Dövüşü eşitle** (T15 sonrası) — Ortak can, saldırı ve ölüm sonuçlarını iki ekranda doğrula.
 3. **T24 · Kılıç ve büyü saldırıları** (`T12` + `T21` tamamlandı) — 3 vuruşluk yakın kombo, menzilli tek mermi, mana harcama/yenilenme ve `Çember` için kılıçta 360° kesik / büyüde delici top.
 4. **T17 · Vuruş hissi** (`game/fx/hit_view.tscn`, `T12` tamamlandı) — Kısa parlama, kıymık, temas sesi, yerel kamera tepkisi ve hazırlık uyarısı.
 5. **T26 · İlk kurulum ekranı** (`game/ui/craft.tscn`, `T21` tamamlandı) — Etkin asa, 5 dallı yuva, diğer asa, kişisel çanta ve sınıfa özel açıklama düğmesi.
-6. **T14 · Atılma ve hareket sınırları** (`T11` sonrası) — Host üzerinde `0,18 sn` atılma, ilk `0,12 sn` korunma, `0,8 sn` bekleme.
-7. **T19 · İlk Windows paketi** (`T01` tamamlandı) — Export şablonu ve proje dışı paketleme kontrolü.
+6. **T19 · İlk Windows paketi** (`T01` tamamlandı) — Export şablonu ve proje dışı paketleme kontrolü.
 
 ### Paralel Sanat / Blender Hattı
 - **T03 → T06 → T09:** Çırak blockout (`hero_blockout.blend`) → ahşap sopa (`staff_base.blend`) → `game/art/hero/hero_view.tscn`.

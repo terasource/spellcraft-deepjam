@@ -2,6 +2,15 @@ extends CharacterBody3D
 
 signal active_staff_changed(slot: int, description: String)
 
+const DASH_DURATION := 0.18
+const DASH_PROTECTION := 0.12
+const DASH_COOLDOWN := 0.8
+const DASH_SPEED := 15.0
+
+var _dash_age := DASH_COOLDOWN
+var _dash_direction := Vector3.ZERO
+@onready var health: Health = $Health
+
 @export var move_speed: float = 5.0
 @export var gravity: float = 20.0
 @export var local_control_enabled: bool = true
@@ -29,7 +38,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not local_control_enabled:
 		return
-	if event.is_action_pressed("attack"):
+	if event.is_action_pressed("dash"):
+		_update_aim()
+		try_dash(read_move())
+	elif event.is_action_pressed("attack"):
 		var forward: Vector3 = -visual.global_transform.basis.z
 		attack_runner.try_start_staff_attack(global_position, forward, self)
 	elif event.is_action_pressed("staff_1"):
@@ -41,15 +53,44 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var move := Vector2.ZERO
 	if local_control_enabled:
-		var input_vec: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		var desired_vel: Vector3 = _camera_relative_velocity(input_vec)
-		velocity.x = desired_vel.x
-		velocity.z = desired_vel.z
+		move = read_move()
 		_update_aim()
-	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
+	simulate_move(move, delta)
+
+
+func read_move() -> Vector2:
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var direction := _camera_relative_direction(input)
+	return Vector2(direction.x, direction.z)
+
+
+func try_dash(move: Vector2) -> bool:
+	if _dash_age < DASH_COOLDOWN or health.is_dead():
+		return false
+	_dash_direction = Vector3(move.x, 0.0, move.y).normalized()
+	if _dash_direction.is_zero_approx():
+		_dash_direction = -visual.global_basis.z.normalized()
+	_dash_age = 0.0
+	return true
+
+
+func take_damage(amount: int) -> int:
+	if _dash_age < DASH_PROTECTION:
+		return 0
+	return health.apply_damage(amount)
+
+
+func simulate_move(move: Vector2, delta: float) -> void:
+	var desired := MoveMath.planar_velocity(move, move_speed)
+	if _dash_age < DASH_DURATION:
+		# Scale the final partial tick so distance stays 2.7 m at any physics rate.
+		var fraction := minf(1.0, (DASH_DURATION - _dash_age) / delta)
+		desired = desired.lerp(_dash_direction * DASH_SPEED, fraction)
+	_dash_age = minf(_dash_age + delta, DASH_COOLDOWN)
+	velocity.x = desired.x
+	velocity.z = desired.z
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -60,12 +101,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _camera_relative_velocity(input_vec: Vector2) -> Vector3:
+	return _camera_relative_direction(input_vec) * move_speed
+
+
+func _camera_relative_direction(input_vec: Vector2) -> Vector3:
 	if input_vec.is_zero_approx():
 		return Vector3.ZERO
 
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
-		return MoveMath.planar_velocity(input_vec, move_speed)
+		return MoveMath.planar_velocity(input_vec, 1.0)
 
 	var cam_basis: Basis = cam.global_transform.basis
 	var forward: Vector3 = -cam_basis.z
@@ -84,7 +129,7 @@ func _camera_relative_velocity(input_vec: Vector2) -> Vector3:
 
 	var planar_dir: Vector3 = right * input_vec.x + forward * (-input_vec.y)
 	var projected_input := Vector2(planar_dir.x, planar_dir.z)
-	return MoveMath.planar_velocity(projected_input, move_speed)
+	return MoveMath.planar_velocity(projected_input, 1.0)
 
 
 func _update_aim() -> void:
@@ -112,11 +157,15 @@ func update_aim_from_screen_pos(screen_pos: Vector2) -> bool:
 	aim_reticle.visible = local_control_enabled
 	aim_reticle.global_position = Vector3(aim_world_point.x, global_position.y + 0.04, aim_world_point.z)
 
-	var look_dir: Vector3 = aim_world_point - global_position
+	face_target(aim_world_point)
+	return true
+
+
+func face_target(target: Vector3) -> void:
+	var look_dir: Vector3 = target - global_position
 	look_dir.y = 0.0
 	if look_dir.length_squared() > 0.001:
 		visual.look_at(global_position + look_dir, Vector3.UP)
-	return true
 
 
 func _on_attack_phase_changed(_attack_id: int, new_phase: int) -> void:

@@ -33,7 +33,15 @@ godot --headless --path game --script res://tests/arena_player_test.gd
 godot --headless --path game --script res://tests/net_test.gd
 godot --headless --path game --script res://tests/attack_test.gd
 godot --headless --path game --script res://tests/rune_test.gd
+godot --headless --path game --script res://tests/dash_test.gd
+godot --headless --path game --script res://tests/network_movement_test.gd
 ```
+
+## İki oyuncuyla hareket denemesi (T11 ve T14)
+
+İki oyun penceresinde **Çok Oyunculu Arena** seçin. İlkinde **Oda Kur**, ikincisinde aynı portla **IP ile Katıl** düğmesine basın. Aynı bilgisayarda `127.0.0.1` kullanın. Her pencerede **Sen** etiketi yerel karakteri gösterir.
+
+WASD ile yürüyün, fareyle nişan alın ve Boşluk ile atılın. Dururken bakış yönüne atılırsınız. Esc oturumu kapatır. Sopa ve kukla denemeleri tek oyunculu Arena Deneme Alanı'nda bulunur. Ağda dövüş T18 kapsamında eklenecek.
 
 ## Mevcut Temel (v0.5)
 - **T00 / T01:** Klasör yapısı, `.gitignore`, `game/project.godot`, 13 giriş eylemi ve `main.tscn`

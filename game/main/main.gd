@@ -21,6 +21,8 @@ func _ready() -> void:
 	net_button.pressed.connect(_open_net_lab)
 	quit_button.pressed.connect(_on_quit_pressed)
 	back_button.pressed.connect(show_main_menu)
+	NetSession.session_started.connect(_start_network_arena)
+	NetSession.session_ended.connect(_on_session_ended)
 	show_main_menu()
 
 
@@ -28,6 +30,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and (_active_world_scene != null or _active_ui_scene != null):
 		show_main_menu()
 		get_viewport().set_input_as_handled()
+
+
+func _start_network_arena(mode: String) -> void:
+	if _active_ui_scene == null or mode == "offline":
+		return
+	_open_arena_lab()
+	var players := preload("res://net/network_players.gd").new()
+	players.name = "Players"
+	world.add_child(players)
+	players.start(_active_world_scene, match_sync)
+
+
+func _on_session_ended() -> void:
+	if world.has_node("Players"):
+		show_main_menu()
+		status_label.text = NetSession.get_status_text()
 
 
 func show_main_menu() -> void:
@@ -72,6 +90,7 @@ func _clear_loaded_scenes() -> void:
 		_active_world_scene.queue_free()
 		_active_world_scene = null
 	for child in world.get_children():
+		world.remove_child(child)
 		child.queue_free()
 	if _active_ui_scene != null:
 		_active_ui_scene.queue_free()

@@ -51,7 +51,7 @@ text = "Arena Deneme Alanı (T04 / T07 / T08)"
 [node name="NetButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Ağ Deneme Alanı (T05)"
+text = "Çok Oyunculu Arena (T11)"
 
 [node name="QuitButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 38)

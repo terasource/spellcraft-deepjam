@@ -1,5 +1,6 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
+[ext_resource type="Script" path="res://combat/health.gd" id="4_health"]
 [ext_resource type="Script" path="res://actors/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://combat/attack_runner.gd" id="2_attack_runner"]
 [ext_resource type="PackedScene" path="res://art/hero/hero_view.tscn" id="3_hero_view"]
@@ -55,3 +56,7 @@ mesh = SubResource("Mesh_reticle")
 
 [node name="AttackRunner" type="Node" parent="."]
 script = ExtResource("2_attack_runner")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+entity_id = 1
