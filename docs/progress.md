@@ -1,7 +1,7 @@
 # SpellCraft — İlerleme ve Plan Farkı (`docs/progress.md`)
 
 **Referans plan:** [SpellCraft-v0.5.md](SpellCraft-v0.5.md) · **Teknik sözleşme:** [contracts.md](contracts.md)  
-**Motor:** Godot `4.7.2` (Forward Plus, Jolt Physics) · **Depo:** `https://github.com/terasource/spellcraft-deepjam` · **Temel commit:** `31714cb` (`feat/t11-network-movement`)<br>
+**Motor:** Godot `4.7.2` (Forward Plus, Jolt Physics) · **Depo:** `https://github.com/terasource/spellcraft-deepjam` · **Temel commit:** `42a4d18` (`feat/t15-t20-coop-combat`)<br>
 **Güncelleme:** 2026-12-26
 
 > Plan kuralı gereği `SpellCraft-v0.5.md` içindeki onay kutuları aşama kapanışında topluca işaretlenir. Bu dosya, mevcut kod tabanı ile plan arasındaki güncel farkı (ne yapıldı, ne doğrulandı, ne açık kaldı) göstermek için tutulur.
@@ -63,7 +63,7 @@
 
 - `/root/Main/World/Players/<peer_id>` doğuş ve ağ kontrolü (`T11`), güvenilir `roster` olayı ve `dash` isteği (`T14`).
 
-### Henüz Eklenmeyenler
+### Aşama 3 ile eklenenler
 - `Encounter` sinyalleri: `enemy_died(enemy_id: int)`, `wave_cleared(wave_id: int)` (`T22`)
 - `Inventory` sinyali: `staff_changed(peer_id: int, slot: int)` (`T25`)
 
@@ -83,13 +83,19 @@
 
 ---
 
-## 5. Şimdi Alınabilecek Sonraki İşler
+## 5. Aşama 3 · Rün Arenası
 
-Öncelik T19 ve T20 için ikinci cihaz kontrolü. Yerel 11 test geçti. Yeni testler `infantry_test.gd` ve `coop_test.gd`.
+| Görev | Uygulama ve kontrol |
+|---|---|
+| T22 | İki ve dört piyade. Host, son ölümden sonra ödüle veya sonuca geçer. İki dalga için oyuncu sayısından bağımsız sabit test grubu kullanılır. |
+| T23, T27 | Ortak Tip yuvası, iki ayrı GLB, element rengi, üç kılıç pozu ve büyü atışı. Blender'da önce `art_src/hero/build_hero.py`, sonra `build_encounter.py` çalıştırılır. |
+| T24 | Kılıç kombosu, mermi, mana, ücretsiz sopa ve Çember seçenekleri. Element tepkileri T41'e ait. |
+| T25, T26 | İki bağımsız asa, kişisel kopyalar, seçip takma, çıkarma, sınıfa göre açıklama. Çember her oyuncuya dalga arasında E ile teslim edilir. |
+| T28 | Özel çanta revizyonu, host doğrulaması, ortak silah ve saldırı görünümü, atölye açıkken girdi kontrolü. |
+| T29 | Ortak iskeletli piyade ve dört animasyon. Mevcut çarpışma şekli korunur. |
+| T30 | [Deneme kartı](T30.md). Yerel otomasyon geçti. İki ayrı cihaz ve oyuncu gözlemi bekliyor. |
 
-### Blender beklemeden alınabilecek kod işleri
-1. **T24 · Kılıç ve büyü saldırıları** (`T12` + `T21` tamamlandı) — 3 vuruşluk yakın kombo, menzilli tek mermi, mana harcama/yenilenme ve `Çember` için kılıçta 360° kesik / büyüde delici top.
-2. **T26 · İlk kurulum ekranı** (`game/ui/craft.tscn`, `T21` tamamlandı) — Etkin asa, 5 dallı yuva, diğer asa, kişisel çanta ve sınıfa özel açıklama düğmesi.
+Yeni testler `rune_combat_test.gd` ve `wave_test.gd`. T19–T20'nin ikinci cihaz doğrulaması da açık. T31 geçişi oyuncu gözleminden sonra değerlendirilecek.
 
 ### Paralel Sanat / Blender Hattı
 - **T03 → T06 → T09:** Çırak blockout (`hero_blockout.blend`) → ahşap sopa (`staff_base.blend`) → `game/art/hero/hero_view.tscn`.
