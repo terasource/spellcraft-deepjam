@@ -36,7 +36,7 @@ horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="UI/TitlePanel/Margin/VBox"]
 layout_mode = 2
-text = "v0.5 Temel Kurulum — Team Aşure"
+text = "v0.5 · İlk Dövüş — Team Aşure"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="UI/TitlePanel/Margin/VBox"]
@@ -51,7 +51,7 @@ text = "Arena Deneme Alanı (T04 / T07 / T08)"
 [node name="NetButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Çok Oyunculu Arena (T11)"
+text = "Piyade Dövüşü · Tek / Çok Oyunculu"
 
 [node name="QuitButton" type="Button" parent="UI/TitlePanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 38)

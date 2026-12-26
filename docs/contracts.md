@@ -39,3 +39,9 @@ Bir birim bir metre. Yukarı +Y, oyuncunun mantıksal ilerisi −Z. Model kökü
 Host göndereni bağlantıdan belirler, girdiyi doğrular ve hasarı hesaplar. Hareket ve eylem sıra numaralarını ayrı takip edin. Aynı `event_id` ikinci kez uygulanmaz. Host oyuncusu ve solo oyun aynı doğrulamayı yerelde bir kez çalıştırır.
 
 **Birleştirme kontrolü** · T20 iki ekranda aynı can değeri ve tek ölüm · T28 yalnız sahibinde çanta, iki ekranda aynı silah · T49 bir tepki için her ekranda tek olay. Ortak imza değişirse kod, çağıranlar ve bu dosya birlikte güncellenir.
+
+## T15–T20 uygulaması
+
+`World/Players` girişleri doğrular. `ArenaLab/Combat` piyadeyi ve etkileri yönetir. `request_action` ile `attack` ve `dash` için yalnız hareket ve hedef gönderilir. `sync_state` içindeki `players` ve `enemy` hareket ve pozları taşır. Güvenilir `apply_event` türleri `roster`, `encounter`, `warning`, `swing`, `impact`, `hurt`, `death`. Saldırı numarası oyuncu bazındadır. Can yalnız host üzerinde hesaplanır.
+
+`HeroView/ChibiBase/HeroRig/Skeleton3D` altındaki `hand_r` kemiğinin pozu `HeroView/hand_r/Grip` düğümüne aktarılır. `Tip` ayrı asa üzerindedir. `staff_hit` 30 fps'de 3. karede temas eder.

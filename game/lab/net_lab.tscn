@@ -46,7 +46,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Çok Oyunculu Arena · Oda kur veya IP ile katıl"
+text = "Piyade Dövüşü · Tek oyna veya oda kur"
 horizontal_alignment = 1
 
 [node name="InfoGrid" type="GridContainer" parent="Center/Panel/Margin/VBox"]
@@ -110,7 +110,7 @@ theme_override_constants/separation = 10
 [node name="OfflineButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Çevrimdışı"
+text = "Tek Oyna"
 
 [node name="HostButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonsRow"]
 layout_mode = 2

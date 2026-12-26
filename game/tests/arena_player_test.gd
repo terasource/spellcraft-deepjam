@@ -79,13 +79,13 @@ func _run_arena_and_player_checks() -> void:
 	var hero_view: Node3D = player.get_node_or_null("Visual/HeroView")
 	_check("Player has Visual/HeroView", hero_view != null, "Visual/HeroView")
 	if hero_view != null:
-		var body_mesh: MeshInstance3D = hero_view.get_node_or_null("ChibiBase/ChibiBaseMesh")
-		var eyes_mesh: MeshInstance3D = hero_view.get_node_or_null("ChibiBase/ChibiEyes")
+		var body_mesh: MeshInstance3D = hero_view.get_node_or_null("ChibiBase/HeroRig/Skeleton3D/ChibiBaseMesh")
+		var eyes_mesh: MeshInstance3D = hero_view.get_node_or_null("ChibiBase/HeroRig/Skeleton3D/ChibiEyes")
 		_check("ChibiBaseMesh present", body_mesh != null, "ChibiBase/ChibiBaseMesh")
 		if body_mesh != null:
 			var aabb: AABB = body_mesh.get_aabb()
 			_check("Chibi height matches 1.40m reference", absf(aabb.size.y - 1.4) < 0.01 and absf(aabb.position.y) < 0.01, "pos_y=%.4f size_y=%.4f" % [aabb.position.y, aabb.size.y])
-		_check("ChibiEyes face -Z forward", eyes_mesh != null and eyes_mesh.position.z < -0.15, str(eyes_mesh.position if eyes_mesh != null else Vector3.ZERO))
+		_check("ChibiEyes face -Z forward", eyes_mesh != null and eyes_mesh.get_aabb().get_center().z < -0.15, str(eyes_mesh.get_aabb() if eyes_mesh != null else Vector3.ZERO))
 		var grip: Node3D = hero_view.call("get_grip")
 		var tip: Node3D = hero_view.call("get_tip")
 		var staff_node: Node3D = hero_view.get_node_or_null("hand_r/Grip/DraftStaff")

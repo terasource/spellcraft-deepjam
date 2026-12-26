@@ -4,6 +4,7 @@ extends Node3D
 const PLAYER := preload("res://actors/player.tscn")
 const INPUT_TIMEOUT := 0.25
 
+var combat: Node3D
 var _sync: Node
 var _arena: Node3D
 var _local: CharacterBody3D
@@ -19,7 +20,10 @@ var _last_action := {}
 func start(arena: Node3D, sync: Node) -> void:
 	_sync = sync
 	_arena = arena
-	_arena.get_node("HUD").hide()
+	combat = preload("res://combat/arena_combat.gd").new()
+	combat.name = "Combat"
+	arena.add_child(combat)
+	combat.start(self, arena)
 	# Keep ArenaLab's single camera tracking the original, local body.
 	_local = arena.player
 	_local.reparent(self)
@@ -39,8 +43,9 @@ func start(arena: Node3D, sync: Node) -> void:
 func _configure(body: CharacterBody3D, id: int) -> void:
 	body.name = str(id)
 	body.health.entity_id = id
+	combat.register(body)
 	body.local_control_enabled = body == _local
-	# T18 will route combat through the host. No local-only damage here.
+	# All combat input goes through MatchSync, including the host.
 	body.set_process_unhandled_input(false)
 	body.set_physics_process(false)
 	var label := Label3D.new()
@@ -89,12 +94,25 @@ func _leave(id: int) -> void:
 
 
 func _publish_roster() -> void:
+	publish("roster", _slots)
+	publish("encounter", combat.initial_state())
+
+
+func publish(kind: String, data: Dictionary) -> void:
+	if not NetSession.is_host() or not is_inside_tree():
+		return
 	_event_id += 1
-	_sync.apply_event.rpc(_event_id, "roster", _slots)
+	if _slots.size() > 1:
+		_sync.apply_event.rpc(_event_id, kind, data)
+	if kind != "roster" and kind != "encounter":
+		combat.event(kind, data)
 
 
 func _on_event(_id: int, kind: String, roster: Dictionary) -> void:
-	if kind != "roster" or not is_inside_tree():
+	if not is_inside_tree():
+		return
+	if kind != "roster":
+		combat.event(kind, roster)
 		return
 	for id in _slots.keys():
 		if not roster.has(id):
@@ -106,19 +124,20 @@ func _on_event(_id: int, kind: String, roster: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _slots.is_empty() or not event.is_action_pressed("dash"):
+	var kind := "attack" if event.is_action_pressed("attack") else "dash"
+	if _slots.is_empty() or not event.is_action_pressed(kind):
 		return
 	_action_seq += 1
 	_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
 	var data := {"move": _local.read_move(), "aim": _local.aim_world_point}
 	if NetSession.is_host():
-		_sync.request_action(_action_seq, "dash", data)
+		_sync.request_action(_action_seq, kind, data)
 	else:
-		_sync.request_action.rpc_id(1, _action_seq, "dash", data)
+		_sync.request_action.rpc_id(1, _action_seq, kind, data)
 
 
 func _on_action(id: int, seq: int, kind: String, data: Dictionary) -> void:
-	if kind != "dash" or not _slots.has(id) or seq <= _last_action.get(id, 0):
+	if kind not in ["dash", "attack"] or not _slots.has(id) or seq <= _last_action.get(id, 0):
 		return
 	if not (data.get("move") is Vector2 and data.get("aim") is Vector3):
 		return
@@ -126,8 +145,13 @@ func _on_action(id: int, seq: int, kind: String, data: Dictionary) -> void:
 		return
 	_last_action[id] = seq
 	var body: CharacterBody3D = get_node(str(id))
+	if body.health.is_dead() or body.attack_runner.is_busy():
+		return
 	body.face_target(data.aim)
-	body.try_dash(data.move)
+	if kind == "attack":
+		combat.attack(body)
+	else:
+		body.try_dash(data.move)
 
 
 func _valid_sample(move: Vector2, aim: Vector3) -> bool:
@@ -146,6 +170,7 @@ func _physics_process(delta: float) -> void:
 	if _slots.is_empty():
 		return
 	_tick += 1
+	combat.step(delta)
 	_local.update_aim_from_screen_pos(get_viewport().get_mouse_position())
 	if not NetSession.is_host():
 		_sync.submit_input.rpc_id(1, _tick, _local.read_move(), _local.aim_world_point)
@@ -156,24 +181,27 @@ func _physics_process(delta: float) -> void:
 	for id in _slots:
 		var body: CharacterBody3D = get_node(str(id))
 		var move := Vector2.ZERO
-		if _inputs.has(id):
+		if _inputs.has(id) and not body.health.is_dead():
 			var sample: Dictionary = _inputs[id]
 			sample.age += delta
 			if sample.age <= INPUT_TIMEOUT:
 				move = sample.move
-				body.face_target(sample.aim)
+				if not body.attack_runner.is_busy():
+					body.face_target(sample.aim)
 		body.simulate_move(move, delta)
-		state[id] = {"position": body.position, "yaw": body.visual.rotation.y}
+		state[id] = {"position": body.position, "yaw": body.visual.rotation.y, "moving": body.get_real_velocity().length_squared() > 0.1}
 	if _slots.size() > 1:
-		_sync.sync_state.rpc(_tick, state)
+		_sync.sync_state.rpc(_tick, {"players": state, "enemy": combat.snapshot()})
 
 
 func _on_state(tick: int, state: Dictionary) -> void:
 	if tick <= _last_tick or not is_inside_tree():
 		return
 	_last_tick = tick
-	for id in state:
+	combat.receive_snapshot(state.enemy)
+	for id in state.players:
 		if _slots.has(id):
 			var body: CharacterBody3D = get_node(str(id))
-			body.position = state[id].position
-			body.visual.rotation.y = state[id].yaw
+			body.position = state.players[id].position
+			body.visual.rotation.y = state.players[id].yaw
+			body.hero_view.set_moving(state.players[id].moving)

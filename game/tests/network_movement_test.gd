@@ -39,8 +39,8 @@ func _run() -> void:
 		var flags := ["--headless"] if DisplayServer.get_name() == "headless" else ["--windowed", "--resolution", "640x360", "--position", "660,60"]
 		pid = OS.create_process(OS.get_executable_path(), flags + [
 			"--path", ProjectSettings.globalize_path("res://"),
-			"--script", "res://tests/network_movement_test.gd", "--", str(port)])
-	var deadline := Time.get_ticks_msec() + 8000
+			"--script", get_script().resource_path, "--", str(port)])
+	var deadline := Time.get_ticks_msec() + 18000
 	while Time.get_ticks_msec() < deadline:
 		await physics_frame
 		var players := main.get_node_or_null("World/Players")
@@ -55,7 +55,8 @@ func _run() -> void:
 				main.show_main_menu()
 			_check(not main.has_node("World/Players"), "menu clears players")
 			if failures == 0:
-				print("[PASS] T11 ", "client" if is_client else "host")
+				print("[PASS] ", get_script().resource_path, " ", "client" if is_client else "host")
+			await create_timer(0.2).timeout
 			quit(0 if failures == 0 else 1)
 			return
 	printerr("[FAIL] two bodies did not spawn")

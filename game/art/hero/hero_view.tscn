@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://art/hero/hero_view.gd" id="1_hero_view"]
-[ext_resource type="PackedScene" uid="uid://dr73gh468qx01" path="res://art/hero/chibi_base.glb" id="2_chibi_glb"]
+[ext_resource type="PackedScene" path="res://art/hero/hero.glb" id="2_chibi_glb"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_staff_wood"]
 albedo_color = Color(0.46, 0.3, 0.17, 1)

@@ -1,19 +1,32 @@
 class_name HeroView
 extends Node3D
 
-## In-game hero visual wrapper (docs/contracts.md: Visual -> HeroView).
-## Preserves chibi_base.glb root at (0, 0, 0) facing -Z and exposes hand_r, Grip, and Tip.
-
-@onready var model: Node3D = $ChibiBase
+@onready var skeleton: Skeleton3D = $ChibiBase/HeroRig/Skeleton3D
+@onready var clips: AnimationPlayer = $ChibiBase/AnimationPlayer
 @onready var hand_r: Node3D = $hand_r
 @onready var grip: Marker3D = $hand_r/Grip
 @onready var tip: Marker3D = $hand_r/Grip/DraftStaff/Tip
-
-var _base_hand_rot: Vector3 = Vector3.ZERO
+var _bone: int
+var _rest_inverse: Basis
+var _moving := false
+var _attacking := false
 
 
 func _ready() -> void:
-	_base_hand_rot = hand_r.rotation
+	_bone = skeleton.find_bone("hand_r")
+	_rest_inverse = skeleton.get_bone_global_rest(_bone).basis.inverse()
+	skeleton.skeleton_updated.connect(_attach_staff)
+	for clip in ["idle", "run"]:
+		clips.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	clips.play("idle")
+	_attach_staff()
+
+
+func _attach_staff() -> void:
+	if not is_inside_tree() or not skeleton.is_inside_tree() or not hand_r.is_inside_tree():
+		return
+	var pose := skeleton.get_bone_global_pose(_bone)
+	hand_r.global_transform = skeleton.global_transform * Transform3D(pose.basis * _rest_inverse, pose.origin)
 
 
 func get_grip() -> Marker3D:
@@ -24,13 +37,20 @@ func get_tip() -> Marker3D:
 	return tip
 
 
-func set_attack_phase(new_phase: int) -> void:
-	match new_phase:
+func set_moving(value: bool) -> void:
+	if _moving == value:
+		return
+	_moving = value
+	if not _attacking:
+		clips.play("run" if value else "idle", 0.08)
+
+
+func set_attack_phase(phase: int) -> void:
+	_attacking = phase != AttackRunner.Phase.IDLE
+	match phase:
 		AttackRunner.Phase.WINDUP:
-			hand_r.rotation = _base_hand_rot + Vector3(0.45, -0.55, 0.0)
+			clips.play("staff_hit")
 		AttackRunner.Phase.ACTIVE:
-			hand_r.rotation = _base_hand_rot + Vector3(-0.35, 0.9, 0.0)
-		AttackRunner.Phase.RECOVERY:
-			hand_r.rotation = _base_hand_rot + Vector3(0.0, 0.45, 0.0)
-		_:
-			hand_r.rotation = _base_hand_rot
+			clips.seek(0.10, true)
+		AttackRunner.Phase.IDLE:
+			clips.play("run" if _moving else "idle", 0.05)

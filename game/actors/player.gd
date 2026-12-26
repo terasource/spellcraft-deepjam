@@ -98,6 +98,7 @@ func simulate_move(move: Vector2, delta: float) -> void:
 		velocity.y = 0.0
 
 	move_and_slide()
+	hero_view.set_moving(get_real_velocity().length_squared() > 0.1)
 
 
 func _camera_relative_velocity(input_vec: Vector2) -> Vector3:

@@ -24,6 +24,11 @@ func _ready() -> void:
 	NetSession.session_started.connect(_start_network_arena)
 	NetSession.session_ended.connect(_on_session_ended)
 	show_main_menu()
+	var args := OS.get_cmdline_user_args()
+	if args.size() == 3 and args[0] == "--t20" and args[1] in ["host", "client"] and args[2].is_valid_int():
+		var probe := preload("res://tests/coop_probe.gd").new()
+		add_child(probe)
+		probe.packaged.call_deferred(args[1], int(args[2]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,8 +37,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _start_network_arena(mode: String) -> void:
-	if _active_ui_scene == null or mode == "offline":
+func _start_network_arena(_mode: String) -> void:
+	if _active_ui_scene == null:
 		return
 	_open_arena_lab()
 	var players := preload("res://net/network_players.gd").new()
